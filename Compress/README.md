@@ -34,6 +34,7 @@ The prebuilt copy in [`SysWeaver/_tools/compress`](https://github.com/dosh1974/S
     - the parser's candidate rules are mirrored in `CompressProgram_Shaders.cs` (keep them in sync with `ShaderParser` in SysWeaver.Media.Shader); bumping `ShaderTypeVersion` re-processes the cached shaders
 - JavaScript conversion (`-JsTarget`, off by default): `.js` / `.mjs` files (and the inline scripts and event handlers of `.html` / `.htm` / `.xhtml` files, unless `-JsInHtml false`) are converted to an older JavaScript version with [SysWeaver.Converter.Js](https://github.com/dosh1974/SysWeaver/blob/main/Converter/SysWeaver.Converter.Js/README.md) for old / embedded browsers, ex: `-JsTarget es5` or `-JsTarget "chrome 69"`; `-JsInclude` / `-JsExclude` force features on / off. The pipeline is **source → [minify] → [convert] → [compress]**, every step optional. The converted output is minified, without comments, with the helpers inlined and polyfills for missing built-ins. Conversion problems are printed as `<file> : warning JSC001 : ...` (the position refers to the minified file if the file was minified); a failed conversion ships the unconverted file with `warning CMP002` (`-FailOnTypeError`: `error CMP002`, exit code 4). The results are cached separately from the minify step (keyed by the converter version and the Js options)
 - Files whose type doesn't benefit from compression (by MIME type) are only copied, unless `-Force` is used (`.jpg`, `.jpeg` and `.ico` are always compressed)
+- Documentation files (`README.md`, any case, ex: the one of a `srcWeb` folder) are skipped, so they are never embedded or served; outputs an earlier run made for them (ex: `README.md.br`) are deleted from the destination folder. `-IncludeDocs` processes them like any other file (ex: SysWeaver.Media.Shader, whose snippet library serves its README). Other `.md` files are processed as usual (they can be data: message templates, snippet docs)
 - Results are cached per source file, and outputs are only written when they changed, so incremental builds are fast
 - Files are processed in parallel (sequentially in DEBUG builds)
 
@@ -56,6 +57,7 @@ Compress [options] <SourceFiles> [DestFolder]
   -OnlyBetter              Skip a compressed version that isn't smaller than the original
   -CopyOriginal            Also copy the original file to the output folder
   -Force                   Compress files even if their type normally isn't compressed
+  -IncludeDocs             Also process documentation files (README.md); by default they are skipped and their earlier outputs deleted
   -OptimizeWebFiles false  Don't minify web files (also -RecompressImages false, -OptimizeShaders false)
   -FailOnTypeError         A failed minify / shader minifier / png step fails the run (exit code 4) instead of shipping the original
   -MinifyShaders true      Also minify shaders with shader_minifier when smaller (verify the results, see above)

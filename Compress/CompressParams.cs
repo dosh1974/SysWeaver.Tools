@@ -65,6 +65,12 @@ namespace SysWeaver
         public bool Force = false;
 
         /// <summary>
+        /// If true, documentation files (README.md, ex: the one of a srcWeb folder) are processed too (other .md files always are, they can be data).
+        /// By default they are skipped and the outputs an earlier run made for them (copies, compressed copies) are deleted from the destination folder
+        /// </summary>
+        public bool IncludeDocs = false;
+
+        /// <summary>
         /// If true, a failed type specific step (minify, shader minifier, png) fails the run (exit code 4, an MSBuild error) instead of
         /// compressing the original file with a warning
         /// </summary>

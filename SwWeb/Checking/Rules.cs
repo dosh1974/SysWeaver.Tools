@@ -270,6 +270,10 @@ namespace SwWeb.Checking
         public static readonly Rule UxInp23 = Ux("INP-23", "A key handler that acts on Alt+ArrowLeft / Alt+ArrowRight (the browser's Back / Forward)");
         /// <summary>UX-INP-25: a zoom locking viewport.</summary>
         public static readonly Rule UxInp25 = Ux("INP-25", "A viewport that blocks zoom (user-scalable=no / 0, maximum-scale=1) in a meta tag or a script string");
+        /// <summary>UX-INP-26: a scroll blocking listener that doesn't say passive.</summary>
+        public static readonly Rule UxInp26 = Ux("INP-26", "A touchstart / touchmove / wheel / mousewheel listener without an explicit passive option (addEventListener without { passive }, el.ontouchstart = ..., Sw.el on: { touchstart }): the browser waits for it before it scrolls (\"[Violation] Added non-passive event listener to a scroll-blocking event\"); pass { passive: true }, or { passive: false } when the handler calls preventDefault");
+        /// <summary>UX-INP-27: a permission asked outside a user activation.</summary>
+        public static readonly Rule UxInp27 = Ux("INP-27", "A browser permission (DeviceOrientationEvent / DeviceMotionEvent / Notification.requestPermission, getUserMedia, getDisplayMedia, requestFullscreen, geolocation, clipboard read, requestPointerLock, navigator.share) asked from an event that is no user activation (touchstart, touchmove, pointerdown, pointermove, pointerenter, mouseover, mouseenter, wheel, scroll, load, DOMContentLoaded): Safari and Chrome refuse it at once; ask from click, keydown, pointerup or touchend");
         /// <summary>UX-INP-30: a selectstart handler.</summary>
         public static readonly Rule UxInp30 = Ux("INP-30", "A selectstart handler (onselectstart, addEventListener(\"selectstart\")): text selection belongs to the browser; chrome uses user-select: none, content .sw-selectable");
         /// <summary>UX-POP-1: an own dialog element.</summary>
@@ -434,7 +438,7 @@ namespace SwWeb.Checking
             DesignInlineStyle, A11yCustomControl, A11yName, DesignPageContainer, DesignPillFacts, DesignRadius, DesignFieldset, DesignViewport, DesignSwRoot,
             DesignMeterLevels, DesignConfirm, DesignConfirmOptions, DesignOwnUi, InternalId, DesignErrorTwice,
             ThemeInclude, TrUntranslated, TrAlias, A11yFocus, DesignFont, DesignNavigate,
-            UxInp1, UxInp4, UxInp10, UxInp11, UxInp12, UxInp23, UxInp25, UxInp30, UxPop1, UxPop9, UxFoc4, UxFrm1, UxFrm3, UxFrm6,
+            UxInp1, UxInp4, UxInp10, UxInp11, UxInp12, UxInp23, UxInp25, UxInp26, UxInp27, UxInp30, UxPop1, UxPop9, UxFoc4, UxFrm1, UxFrm3, UxFrm6,
             UxMot2, UxMot4, UxMot6, UxLay1, UxTip2, UxAcc3, UxAcc10, UxTxt12, UxTxt15,
             UxInp2, UxFbk2, UxFbk4, UxPop6, UxSaf1, UxSaf3, UxSaf10, UxSaf11, UxLst3, UxSec1, UxInp31, UxPop7, UxMot1, UxFbk7, UxFbk5, UxFbk9, UxSaf12,
             UxSec2, UxTxt20, UxTxt6, UxInp6, UxInp8, UxInp20, UxTxt17, UxSaf4, UxTxt30, UxFrm5,

@@ -42,7 +42,7 @@ namespace SwWeb.Tests
         public void RulesAreListedCiteTheGuideAndAreDesignWarnings()
         {
             var ux = Rule.All.Where(r => r.Guide != null).ToList();
-            Assert.Equal(72, ux.Count);
+            Assert.Equal(74, ux.Count);
             Assert.All(ux, r =>
             {
                 Assert.True(r.Design);
@@ -105,6 +105,15 @@ namespace SwWeb.Tests
         //  INP-25
         [InlineData("m.content = \"width=device-width, initial-scale=1, maximum-scale=1\";", "ux-inp-25")]
         [InlineData("m.setAttribute(\"content\", \"width=device-width, user-scalable=no\");", "ux-inp-25")]
+        //  INP-26
+        [InlineData("x.addEventListener(\"touchstart\", go);", "ux-inp-26")]
+        [InlineData("x.addEventListener('wheel', go, { capture: true });", "ux-inp-26")]
+        [InlineData("x.ontouchmove = go;", "ux-inp-26")]
+        [InlineData("Sw.el(\"div\", { on: { touchstart: go } });", "ux-inp-26")]
+        //  INP-27
+        [InlineData("window.addEventListener(\"load\", () => document.body.requestFullscreen());", "ux-inp-27")]
+        [InlineData("x.addEventListener(\"scroll\", () => Notification.requestPermission());", "ux-inp-27")]
+        [InlineData("const ask = () => { navigator.mediaDevices.getUserMedia({ video: true }); }; window.addEventListener(\"load\", ask);", "ux-inp-27")]
         //  INP-30
         [InlineData("x.addEventListener(\"selectstart\", e => e.preventDefault());", "ux-inp-30")]
         //  POP-9
@@ -138,6 +147,11 @@ namespace SwWeb.Tests
         [InlineData("h.addEventListener(\"pointerdown\", start); h.addEventListener(\"pointermove\", move); h.addEventListener(\"pointerup\", end);")]
         [InlineData("b.addEventListener(\"pointerdown\", start); b.addEventListener(\"pointerup\", stop);")]
         [InlineData("b.addEventListener(\"click\", go);")]
+        //  INP-26: passive said, either way; INP-27: asked from a user activation (also a click handler added on load)
+        [InlineData("x.addEventListener(\"touchstart\", go, { passive: true });")]
+        [InlineData("x.addEventListener(\"wheel\", e => e.preventDefault(), { passive: false });")]
+        [InlineData("x.addEventListener(\"click\", () => DeviceOrientationEvent.requestPermission());")]
+        [InlineData("window.addEventListener(\"load\", () => b.addEventListener(\"click\", () => document.body.requestFullscreen()));")]
         //  INP-4: a menu of its own, conditional
         [InlineData("row.addEventListener(\"contextmenu\", e => { e.preventDefault(); openMenu(); });")]
         [InlineData("document.addEventListener(\"contextmenu\", e => { if (e.target.closest(\".x\")) e.preventDefault(); });")]

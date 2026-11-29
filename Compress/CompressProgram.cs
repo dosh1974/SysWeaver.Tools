@@ -306,6 +306,48 @@ namespace SysWeaver
         static readonly IReadOnlySet<String> HtmlExtensions = ReadOnlyData.Set(".html", ".htm", ".xhtml");
 
         /// <summary>
+        /// Documentation files (by name, any case), skipped unless IncludeDocs: the developer docs next to the web / data files (ex:
+        /// srcWeb/ui/README.md) would otherwise be embedded and served. Only README.md: other .md files can be data (message templates,
+        /// snippet docs).
+        /// </summary>
+        static bool IsDoc(String filename) => String.Equals(filename, "README.md", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Delete the outputs an earlier run made for a file that is skipped now: the copy (only when the destination isn't the source
+        /// folder, it would be the source file) and the compressed copies (file name + "." + a compression extension, ex: README.md.br).
+        /// </summary>
+        static void DeleteOutputs(IMessageHost msg, String sourceFile, String relSource, String destFolder, String filename)
+        {
+            if (!Directory.Exists(destFolder))
+                return;
+            var compExts = new HashSet<String>(CompManager.Extensions.Select(x => "." + x), StringComparer.OrdinalIgnoreCase);
+            var sameFolder = String.Equals(Path.GetFullPath(destFolder).TrimEnd(Path.DirectorySeparatorChar), Path.GetFullPath(Path.GetDirectoryName(sourceFile)).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase);
+            var dels = new List<String>();
+            if (!sameFolder)
+                dels.Add(Path.Combine(destFolder, filename));
+            foreach (var f in Directory.EnumerateFiles(destFolder, filename + ".*"))
+            {
+                //  Only "<filename>.<compression ext>" (the mask also matches longer names)
+                if (String.Equals(Path.GetFileNameWithoutExtension(f), filename, StringComparison.OrdinalIgnoreCase) && compExts.Contains(Path.GetExtension(f)))
+                    dels.Add(f);
+            }
+            foreach (var f in dels)
+            {
+                if (!File.Exists(f))
+                    continue;
+                try
+                {
+                    File.Delete(f);
+                    msg.AddMessage(Path.GetFileName(f).ToQuoted() + " deleted, " + relSource.ToQuoted() + " is a documentation file (use -IncludeDocs to keep it)");
+                }
+                catch (Exception ex)
+                {
+                    msg.AddMessage("Failed to delete " + f.ToQuoted() + ": " + ex.Message, MessageLevels.Warning);
+                }
+            }
+        }
+
+        /// <summary>
         /// Convert a JavaScript (or html) file to the JsTarget (cached), returns null or a negative size if the conversion failed.
         /// Diagnostics (warnings and errors) are printed in the canonical "origin : warning code : text" form (MSBuild).
         /// </summary>
@@ -389,6 +431,12 @@ namespace SysWeaver
             var destFilename = Path.Combine(destFolder, filename);
             var srcSize = new FileInfo(sourceFile).Length;
             var key = Path.GetExtension(sourceFile).FastToLower();
+            if (!opt.IncludeDocs && IsDoc(filename))
+            {
+                msg.AddMessage(relSource.ToQuoted() + " skipped (documentation, use -IncludeDocs to include it)", MessageLevels.Debug);
+                DeleteOutputs(msg, sourceFile, relSource, destFolder, filename);
+                return 0;
+            }
             var mime = MimeTypeMap.GetMimeType(key);
 
             foreach (var typeComp in opt.TypeCompressors)

@@ -822,6 +822,127 @@ namespace SwWeb.Checking
         /// <summary>The index of the bracket that closes the one at open ("(", "[" or "{"), -1 if none.</summary>
         internal static int MatchBracket(List<JsToken> sig, String text, int open) => MatchBrace(sig, text, open);
 
+        /// <summary>Events whose listeners the browser waits for before it scrolls (ux-inp-26).</summary>
+        static readonly HashSet<String> ScrollBlockingEvents = new HashSet<String>(StringComparer.Ordinal) { "touchstart", "touchmove", "wheel", "mousewheel" };
+
+        /// <summary>Events that are no user activation: a permission asked from their handler is refused (ux-inp-27).</summary>
+        static readonly HashSet<String> NoActivationEvents = new HashSet<String>(StringComparer.Ordinal)
+        {
+            "touchstart", "touchmove", "pointerdown", "pointermove", "pointerenter", "pointerover", "mouseover", "mouseenter", "mousemove",
+            "wheel", "mousewheel", "scroll", "load", "DOMContentLoaded", "focus", "focusin",
+        };
+
+        /// <summary>A call that asks the browser for a permission (needs a user activation).</summary>
+        static readonly Regex PermissionCall = new Regex(
+            @"\b(?:(?:DeviceOrientationEvent|DeviceMotionEvent|Notification)\s*\.\s*requestPermission|getUserMedia|getDisplayMedia|(?:webkit)?[rR]equestFullscreen|requestPointerLock|geolocation\s*\.\s*(?:getCurrentPosition|watchPosition)|clipboard\s*\.\s*(?:read|readText)|navigator\s*\.\s*share)\s*\(",
+            RegexOptions.CultureInvariant);
+
+        /// <summary>
+        /// The text of the function named name in the script (function name(...) { ... }, const / let / var name = ... { ... }), null if not found.
+        /// </summary>
+        static String FunctionText(List<JsToken> sig, String text, String name)
+        {
+            bool P(int i, String p) => (i >= 0) && (i < sig.Count) && (sig[i].Kind == JsTokenKind.Punctuator) && sig[i].Is(text, p);
+            bool Id(int i, String p = null) => (i >= 0) && (i < sig.Count) && (sig[i].Kind == JsTokenKind.Identifier) && ((p == null) || sig[i].Is(text, p));
+            for (int j = 0; j < sig.Count; ++j)
+            {
+                if (!Id(j, name))
+                    continue;
+                bool decl = Id(j - 1, "function") || ((Id(j - 1, "const") || Id(j - 1, "let") || Id(j - 1, "var")) && P(j + 1, "="));
+                if (!decl)
+                    continue;
+                for (int k = j + 1; (k < sig.Count) && (k < j + 40); ++k)
+                {
+                    if (P(k, ";"))
+                        return text.Substring(sig[j].Start, sig[k].End - sig[j].Start);
+                    if (!P(k, "{"))
+                        continue;
+                    int end = MatchBrace(sig, text, k);
+                    return end > k ? text.Substring(sig[j].Start, sig[end].End - sig[j].Start) : null;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// ux-inp-26: touchstart / touchmove / wheel listeners without an explicit passive option (addEventListener, el.onx = ..., Sw.el on: { x });
+        /// ux-inp-27: a permission asked from a handler of an event that is no user activation (inline, or a function of this script).
+        /// </summary>
+        static void CheckListeners(Checker.FileContext ctx, List<JsToken> sig, String text)
+        {
+            bool P(int i, String p) => (i >= 0) && (i < sig.Count) && (sig[i].Kind == JsTokenKind.Punctuator) && sig[i].Is(text, p);
+            bool Id(int i, String p = null) => (i >= 0) && (i < sig.Count) && (sig[i].Kind == JsTokenKind.Identifier) && ((p == null) || sig[i].Is(text, p));
+            String S(int i) => (i >= 0) && (i < sig.Count) && (sig[i].Kind == JsTokenKind.String) ? JsLexer.DecodeStringLiteral(sig[i].GetText(text)) : null;
+            for (int i = 0; i < sig.Count; ++i)
+            {
+                var t = sig[i];
+                var s = S(i);
+                if ((s != null) && P(i - 1, "(") && Id(i - 2, "addEventListener"))
+                {
+                    int close = MatchBrace(sig, text, i - 1);
+                    if (close < 0)
+                        continue;
+                    var args = text.Substring(sig[i].End, sig[close].Start - sig[i].End);
+                    if (ScrollBlockingEvents.Contains(s) && !Regex.IsMatch(args, @"\bpassive\b"))
+                        Add(ctx, Rule.UxInp26, t.Start, "a " + s + " listener without { passive: ... }: the browser waits for it before every scroll (Chrome logs \"[Violation] Added non-passive event listener to a scroll-blocking '" + s + "' event\"); pass { passive: true }, or { passive: false } with a comment when the handler calls preventDefault (prefer pointer events and CSS touch-action)");
+                    if (NoActivationEvents.Contains(s))
+                    {
+                        //  The handler: inline, or a named function / const of this script
+                        //  (an inline handler without the listeners it adds itself: they are checked on their own, ex: a click
+                        //  handler added on load may ask)
+                        var sb = new System.Text.StringBuilder();
+                        int from = sig[i].End;
+                        for (int k = i + 1; k < close; ++k)
+                        {
+                            if (!(Id(k, "addEventListener") && P(k + 1, "(")))
+                                continue;
+                            int ce = MatchBrace(sig, text, k + 1);
+                            if ((ce < 0) || (ce > close))
+                                continue;
+                            sb.Append(text, from, sig[k].Start - from);
+                            from = sig[ce].End;
+                            k = ce;
+                        }
+                        sb.Append(text, from, sig[close].Start - from);
+                        var handler = sb.ToString();
+                        if (P(i + 1, ",") && Id(i + 2) && (P(i + 3, ",") || P(i + 3, ")")))
+                            handler = FunctionText(sig, text, sig[i + 2].GetText(text)) ?? "";
+                        var m = PermissionCall.Match(handler);
+                        if (m.Success)
+                            Add(ctx, Rule.UxInp27, t.Start, "a " + s + " handler asks for a permission (" + m.Value.TrimEnd('(', ' ') + "): " + s + " is no user activation, so the browser refuses it at once (iOS Safari: motion, camera, fullscreen ...); ask from click, keydown, pointerup or touchend, and keep a working fallback when it is refused");
+                    }
+                    continue;
+                }
+                if (t.Kind != JsTokenKind.Identifier)
+                    continue;
+                var id = t.GetText(text);
+                //  el.ontouchstart = ...: an event handler property can't be passive
+                if (id.StartsWith("on", StringComparison.Ordinal) && ScrollBlockingEvents.Contains(id.Substring(2)) && P(i - 1, ".") && P(i + 1, "=") && !P(i + 2, "=") && !Id(i + 2, "null"))
+                {
+                    Add(ctx, Rule.UxInp26, t.Start, "el." + id + " = ...: a handler property is never passive, the browser waits for it before every scroll; use addEventListener(\"" + id.Substring(2) + "\", fn, { passive: true })");
+                    continue;
+                }
+                //  Sw.el(..., { on: { touchstart: fn } }): added without options
+                if (ScrollBlockingEvents.Contains(id) && P(i + 1, ":") && (P(i - 1, "{") || P(i - 1, ",")))
+                {
+                    int depth = 0, j = i - 1;
+                    for (; j >= 0; --j)
+                    {
+                        if (P(j, "}") || P(j, ")") || P(j, "]"))
+                            ++depth;
+                        else if (P(j, "{") || P(j, "(") || P(j, "["))
+                        {
+                            if (depth == 0)
+                                break;
+                            --depth;
+                        }
+                    }
+                    if ((j > 1) && P(j, "{") && P(j - 1, ":") && Id(j - 2, "on"))
+                        Add(ctx, Rule.UxInp26, t.Start, "on: { " + id + ": ... } adds the listener without options, so it is not passive and the browser waits for it before every scroll; add it with addEventListener(\"" + id + "\", fn, { passive: true })");
+                }
+            }
+        }
+
         static int MatchBrace(List<JsToken> sig, String text, int open)
         {
             int depth = 0;
@@ -920,6 +1041,8 @@ namespace SwWeb.Checking
                     }
                 }
             }
+            //  ux-inp-26, ux-inp-27: scroll blocking listeners, permissions asked outside a user activation
+            CheckListeners(ctx, sig, text);
             //  ux-mot-2: a transitionend wait without a fallback timer
             var te = events.FirstOrDefault(e => (e.Evt == "transitionend") || (e.Evt == "animationend"));
             if ((te.Evt != null) && !hasTimer)
