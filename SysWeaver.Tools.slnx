@@ -123,6 +123,15 @@
   <Folder Name="/_SysWeaver/Converter/">
     <Project Path="../SysWeaver/Converter/SysWeaver.Converter.Js/SysWeaver.Converter.Js.csproj" />
   </Folder>
+  <Folder Name="/_SysWeaver/Db/">
+    <Project Path="../SysWeaver/Db/SysWeaver.Db.Generators/SysWeaver.Db.Generators.csproj" />
+    <Project Path="../SysWeaver/Db/SysWeaver.Db.MsSql/SysWeaver.Db.MsSql.csproj" />
+    <Project Path="../SysWeaver/Db/SysWeaver.Db.MySql/SysWeaver.Db.MySql.csproj" />
+    <Project Path="../SysWeaver/Db/SysWeaver.Db.PostgreSql/SysWeaver.Db.PostgreSql.csproj" />
+    <Project Path="../SysWeaver/Db/SysWeaver.Db.Sqlite/SysWeaver.Db.Sqlite.csproj" />
+    <Project Path="../SysWeaver/Db/SysWeaver.Db.TableData/SysWeaver.Db.TableData.csproj" />
+    <Project Path="../SysWeaver/Db/SysWeaver.Db/SysWeaver.Db.csproj" />
+  </Folder>
   <Folder Name="/_SysWeaver/Internet/">
     <Project Path="../SysWeaver/Internet/SysWeaver.WebBrowser.Cef/SysWeaver.WebBrowser.Cef.csproj" />
     <Project Path="../SysWeaver/Internet/SysWeaver.WebBrowser.WebView2/SysWeaver.WebBrowser.WebView2.csproj" />
