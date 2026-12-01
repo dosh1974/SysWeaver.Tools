@@ -59,6 +59,7 @@ namespace SysWeaver
             Console.WriteLine("  user:key                    API keys, basic auth (or a single user), everything after the first : is sealed.");
             Console.WriteLine("  user:key[:tokens[:domain]]  Multiple lines, SimpleAuthorizer user lists, the key field is sealed.");
             Console.WriteLine("Password verifiers ($s1$..., not secrets) and legacy password hashes (44 chars Base64, no longer valid) are never sealed.");
+            Console.WriteLine("-Force seals a single user:key line (no more fields) whose key looks like a password hash (a key of another system).");
             Console.WriteLine("Exit codes: 0 = success or help, 1 = error, 2 = invalid command line, 3 = some files / values failed, 4 = refused");
             Console.ResetColor();
         }
@@ -177,7 +178,9 @@ namespace SysWeaver
                 }
                 Console.WriteLine();
             }
-            return ProcessFiles(files, seal, preview, Math.Max(0, p.ShowChars));
+            if (p.Force && !seal)
+                WriteColor(ConsoleColor.Yellow, "-Force only applies when sealing, ignored.");
+            return ProcessFiles(files, seal, preview, Math.Max(0, p.ShowChars), seal && p.Force);
         }
 
         sealed class Stats
@@ -216,7 +219,24 @@ namespace SysWeaver
                 : String.Concat("Line ", x.LineNumber.ToString(), ", ", what, " of ", x.User.ToQuoted());
         }
 
-        static int ProcessFiles(IList<KeyValuePair<String, String>> files, bool seal, bool preview, int showChars)
+        /// <summary>
+        /// True if -Force (not given) would seal the value (a single "user:key" line without more fields)
+        /// </summary>
+        static bool CanForce(String fileName, CredentialFileSealResults r, bool force)
+        {
+            if (force || (r.Format != CredentialFileFormat.UserKey))
+                return false;
+            try
+            {
+                return CredentialFileSealer.Process(fileName, true, true, true).Items.Any(x => x.Forced);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        static int ProcessFiles(IList<KeyValuePair<String, String>> files, bool seal, bool preview, int showChars, bool force)
         {
             var s = new Stats();
             var verb = seal ? "seal" : "unseal";
@@ -229,7 +249,7 @@ namespace SysWeaver
                 CredentialFileSealResults r;
                 try
                 {
-                    r = CredentialFileSealer.Process(file.Key, seal, preview);
+                    r = CredentialFileSealer.Process(file.Key, seal, preview, force);
                 }
                 catch (Exception ex)
                 {
@@ -259,10 +279,11 @@ namespace SysWeaver
                         case CredentialSealResult.Sealed:
                             ++s.Done;
                             anyChange = true;
+                            var forced = x.Forced ? " (forced, looks like a password hash)" : "";
                             if (preview)
-                                WriteColor(ConsoleColor.Green, String.Concat(d, ": will be sealed ", Plain(x.From, showChars), " => \"", SealedValue.Prefix, "…\""));
+                                WriteColor(ConsoleColor.Green, String.Concat(d, ": will be sealed", forced, " ", Plain(x.From, showChars), " => \"", SealedValue.Prefix, "…\""));
                             else
-                                WriteColor(ConsoleColor.Green, d + ": sealed.");
+                                WriteColor(ConsoleColor.Green, String.Concat(d, ": sealed", forced, "."));
                             break;
                         case CredentialSealResult.Unsealed:
                             ++s.Done;
@@ -282,7 +303,7 @@ namespace SysWeaver
                             break;
                         case CredentialSealResult.LegacyHash:
                             ++s.Hashes;
-                            WriteColor(ConsoleColor.Yellow, d + ": is a legacy password hash, ignored (these are no longer valid, use a \"$s1$...\" verifier instead).");
+                            WriteColor(ConsoleColor.Yellow, d + ": is a legacy password hash, ignored (these are no longer valid, use a \"$s1$...\" verifier instead)." + (CanForce(file.Key, r, force) ? " If it's a key of another system, seal it with -Force." : ""));
                             break;
                         case CredentialSealResult.Verifier:
                             ++s.Verifiers;

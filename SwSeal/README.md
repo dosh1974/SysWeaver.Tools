@@ -20,12 +20,13 @@ The file handling is `SysWeaver.CredentialFileSealer` (SysWeaver.Common), the sa
 ## Using it
 
 ```
-SwSeal [-Unseal] [-Preview] [-ShowChars 4] <Files>
+SwSeal [-Unseal] [-Preview] [-Force] [-ShowChars 4] <Files>
 SwSeal -Info
 
   Files       Credential files, wildcards (*, ?), a trailing + searches sub folders, several masks separated by ;
   -Unseal     Unseal instead of seal (elevated, interactive only, see below)
   -Preview    Change nothing, only show what would happen ("start of value" => "start of new value")
+  -Force      Also seal a single "user:key" line whose key looks like a legacy password hash (a key of another system)
   -ShowChars  Max number of plain text characters shown in a preview (never more than a quarter of a secret)
   -Info       Only show the TPM (version, manufacturer, firmware, can it be used), the software fallback and the machine key (sealed by, access); nothing is changed
 ```
@@ -40,7 +41,7 @@ Known formats (blank lines and lines starting with `#` or `//` are kept as is):
 | User:Key (API keys, basic auth) | `user:password` | everything after the first `:` (it can also be a single SimpleAuthorizer user, they can't be told apart, the readers handle both) |
 | SimpleAuthorizer user list (several lines) | `user:key:tokens:domain` | the key field of each line |
 
-Plain text keys and passwords are sealed. Password verifiers (`$s1$...`) are never sealed, they aren't secrets (they can't be used to sign in); sealed verifiers are still unsealed by `-Unseal`. A legacy password hash (44 chars Base64) is never sealed, a warning is shown (these hashes are no longer valid, sealing would only hide that). Files in any other format (ex: `.pem`, json) are ignored with a message, as are values that are already sealed (or, when unsealing, not sealed). A summary is shown at the end.
+Plain text keys and passwords are sealed. Password verifiers (`$s1$...`) are never sealed, they aren't secrets (they can't be used to sign in); sealed verifiers are still unsealed by `-Unseal`. A legacy password hash (44 chars Base64) is not sealed, a warning is shown (these hashes are no longer valid, sealing would only hide that). A key of another system can look exactly like one (32 bytes in Base64): `-Force` seals it when the file is a single `user:key` line with no more fields (ex: `SwSeal -Force C:\Keys\OtherSystem.txt`). User lists and `user:key:tokens` lines are never forced. Files in any other format (ex: `.pem`, json) are ignored with a message, as are values that are already sealed (or, when unsealing, not sealed). A summary is shown at the end.
 
 Files are rewritten safely (`AtomicFile.Replace`: a new file and a backup copy are written before the rename), keeping the encoding, BOM, line endings and comments; a file where any value fails is left unchanged.
 

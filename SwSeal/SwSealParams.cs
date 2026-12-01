@@ -17,6 +17,12 @@ namespace SysWeaver
         public bool Preview { get; set; } = false;
 
         /// <summary>
+        /// If true, a file with a single "user:key" line (no more fields, not a user list) whose key looks like a legacy password hash (44 chars Base64) is sealed anyway, ex: a key of another system.
+        /// User lists and "user:key:tokens" lines are never forced.
+        /// </summary>
+        public bool Force { get; set; } = false;
+
+        /// <summary>
         /// The max number of characters of a plain text secret that is shown in a preview (never more than a quarter of the secret).
         /// </summary>
         public int ShowChars { get; set; } = 4;
