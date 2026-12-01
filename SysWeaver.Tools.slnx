@@ -172,7 +172,9 @@
   <Project Path="SeedMatch/SeedMatch.csproj" />
   <Project Path="SetDotNetVersion/SetDotNetVersion.csproj" />
   <Project Path="SvgOpt/SvgOpt.csproj" />
+  <Project Path="SwBackupSecrets/SwBackupSecrets.csproj" />
   <Project Path="SwCurl/SwCurl.csproj" />
+  <Project Path="SwSeal/SwSeal.csproj" />
   <Project Path="SwSyncTool/SwSyncTool.csproj" />
   <Project Path="SwWeb.Tests/SwWeb.Tests.csproj" />
   <Project Path="SwWeb/SwWeb.csproj" />

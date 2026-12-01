@@ -43,7 +43,9 @@ Command line tools built on [SysWeaver](https://github.com/dosh1974/SysWeaver). 
 | [SeedMatch](SeedMatch/README.md) | | Finds an app seed (`AppSeed`) whose generated application theme is closest to some given colors (ex: the colors of a logo). |
 | [SetDotNetVersion](SetDotNetVersion/README.md) | `SetDotNetVersion` | Changes the target framework (`net8.0` - `net11.0`) of all projects in a folder tree and optionally enables .NET 11 runtime async. |
 | [SvgOpt](SvgOpt/README.md) | `svg_opt` (build) | Optimises SVG files with SysWeaver.Minifier.Svg and can write an HTML page comparing the originals with the results. |
+| [SwBackupSecrets](SwBackupSecrets/README.md) | `SwBackupSecrets` | Backs up (or restores, with a preview of every change) the machine key and the data protection secrets of all applications on a computer to (from) a password protected zip file. |
 | [SwCurl](SwCurl/README.md) | `SwCurl` | A curl-like HTTP client for SysWeaver APIs (SysWeaver login, compression, Tor) with HTTP results as exit codes. |
+| [SwSeal](SwSeal/README.md) | `SwSeal` | Seals (or unseals) the secrets in credential files (API keys, user:password files, SimpleAuthorizer user lists) in place, bound to this machine (TPM or a software fallback). |
 | [SwSyncTool](SwSyncTool/README.md) | `SwSyncTool` | Pushes and pulls folders to and from a SysWeaver folder sync service, and maintains local `.swcompact` archives and their chunk store. |
 | [SwWeb](SwWeb/README.md) | | Builds the SysWeaver web front end bundles (`sw/bundles.json`) and lints `srcWeb` folders for the server contract rules (translation calls, template variables, file / folder names, JSDoc headers, legacy globals), migrates old format pages to the new `Sw` format (`migrate`, `upgrade`), and checks the compressed build outputs (`verify-build`) and the contract tests of the framework READMEs (`contracts`). |
 | [Touch](Touch/README.md) | | Sets the last write time of all files matching one or more file masks to now. |
@@ -85,12 +87,16 @@ Tool specific codes:
 | Decompress | 3 | A file couldn't be decompressed (invalid or truncated data) |
 | HttpBench | 3 | The test was stopped with Ctrl+C (the report of what was measured is still written); 1 = the test failed or the report could not be written |
 | HttpBench | 4 | The server didn't answer within `-WaitForServer` seconds |
+| SwBackupSecrets | 1 | An error, or some secrets couldn't be read (not in the backup) |
+| SwBackupSecrets | 4 | Refused or cancelled: not run by a human from an interactive console, wrong code, elevation declined |
 | SwCurl | 0 | The response has a 2xx status |
 | SwCurl | 3 | The response has a 4xx status (client error) |
 | SwCurl | 4 | The response has a 5xx status (server error) |
 | SwCurl | 5 | The response has some other non successful status (1xx, 3xx) |
 | SwCurl | 6 | The request failed without a response (connection refused, name resolution, TLS etc) |
 | SwCurl | 7 | The request timed out |
+| SwSeal | 3 | One or more files or values failed (those files are left unchanged) |
+| SwSeal | 4 | Refused: unseal not run by a human from an interactive console, wrong code, elevation declined or no machine key |
 | SwSyncTool | 3 | The operation failed for one or more items (an archive failed to expand / verify / touch / recover / stat, or push / pull reported errors; missing chunks found by verify are only reported) |
 | FolderSync | 3 | The sync completed but reported errors |
 | SwWeb | 3 | Problems found: `check` reported errors (or warnings with `--strict`), `bundle --check` found an out of date bundle, a bundle definition / source is invalid or a bundle is over its size budget, `migrate` / `upgrade` warnings that need manual follow-up, `verify-build` or `contracts` problems |

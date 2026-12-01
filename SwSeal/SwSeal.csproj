@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <NoWarn>1701;1702;1591</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Features>runtime-async=on</Features>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\SysWeaver\SysWeaver.CommandLine\SysWeaver.CommandLine.csproj" />
+    <ProjectReference Include="..\..\SysWeaver\SysWeaver.Common\SysWeaver.Common.csproj" />
+    <!-- The machine key (TPM / software fallback) is implemented by the platform tools, loaded by name at runtime -->
+    <ProjectReference Include="..\..\SysWeaver\Platform\SysWeaver.Common.Windows\SysWeaver.Common.Windows.csproj" />
+    <ProjectReference Include="..\..\SysWeaver\Platform\SysWeaver.Common.Linux\SysWeaver.Common.Linux.csproj" />
+  </ItemGroup>
+
+</Project>
