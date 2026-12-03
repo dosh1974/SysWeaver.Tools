@@ -21,8 +21,6 @@
     <Project Path="../SysWeaver/SysWeaver.CommandLine/SysWeaver.CommandLine.csproj" />
     <Project Path="../SysWeaver/SysWeaver.Common/SysWeaver.Common.csproj" />
     <Project Path="../SysWeaver/SysWeaver.Compression/SysWeaver.Compression.csproj" />
-    <Project Path="../SysWeaver/SysWeaver.DbSimpleStack.MySql/SysWeaver.DbSimpleStack.MySql.csproj" />
-    <Project Path="../SysWeaver/SysWeaver.DbSimpleStack/SysWeaver.DbSimpleStack.csproj" />
     <Project Path="../SysWeaver/SysWeaver.Docs/SysWeaver.Docs.csproj" />
     <Project Path="../SysWeaver/SysWeaver.Excel/SysWeaver.Excel.csproj" />
     <Project Path="../SysWeaver/SysWeaver.ExchangeRate/SysWeaver.ExchangeRate.csproj" />
@@ -154,10 +152,6 @@
     <Project Path="../SysWeaver/Serialization/SysWeaver.Serialization.SwBinary/SysWeaver.Serialization.SwBinary.csproj" />
     <Project Path="../SysWeaver/Serialization/SysWeaver.Serialization.SwJson/SysWeaver.Serialization.SwJson.csproj" />
     <Project Path="../SysWeaver/Serialization/SysWeaver.Serialization.Utf8Json/SysWeaver.Serialization.Utf8Json.csproj" />
-  </Folder>
-  <Folder Name="/_SysWeaver/_external/">
-    <Project Path="../SysWeaver/_external/simplestack.orm/src/SimpleStack.Orm.MySQLConnector/SimpleStack.Orm.MySQLConnector.csproj" />
-    <Project Path="../SysWeaver/_external/simplestack.orm/src/SimpleStack.Orm/SimpleStack.Orm.csproj" />
   </Folder>
   <Project Path="AcmeCertUtil/AcmeCertUtil.csproj" />
   <Project Path="ComfyApiToCs/ComfyApiToCs.csproj" />
