@@ -142,7 +142,8 @@ namespace SysWeaver
                     var data = Path.Combine(TempFolder.Get("JsTemp", 1), "p" + Environment.ProcessId);
                     String temp;
                     using (var rng = SecureRng.Get())
-                        temp = Path.Combine(data, rng.GetGuid24() + ".js");
+                        //  (GetGuid24 is base64: a '/' would be a sub folder that doesn't exist, every retry failing)
+                        temp = Path.Combine(data, rng.GetGuid24().Replace('/', '_').Replace('+', '-') + ".js");
                     TempFolder.DeleteOnExit(temp);
                     Array.Resize(ref l, o);
                     for (int attempt = 0; ; ++attempt)
