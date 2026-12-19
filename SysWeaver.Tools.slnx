@@ -6,6 +6,7 @@
   </Configurations>
   <Folder Name="/_SysWeaver/">
     <Project Path="../SysWeaver/SysWeaver.AI.Anthropic/SysWeaver.AI.Anthropic.csproj" />
+    <Project Path="../SysWeaver/SysWeaver.AI.Blender/SysWeaver.AI.Blender.csproj" />
     <Project Path="../SysWeaver/SysWeaver.AI.ComfyUi/SysWeaver.AI.ComfyUi.csproj" />
     <Project Path="../SysWeaver/SysWeaver.AI.Google/SysWeaver.AI.Google.csproj" />
     <Project Path="../SysWeaver/SysWeaver.AI.HostService/SysWeaver.AI.HostService.csproj" />
@@ -13,6 +14,7 @@
     <Project Path="../SysWeaver/SysWeaver.AI.LlmTranslator/SysWeaver.AI.LlmTranslator.csproj" />
     <Project Path="../SysWeaver/SysWeaver.AI.McpService/SysWeaver.AI.McpService.csproj" />
     <Project Path="../SysWeaver/SysWeaver.AI.OpenAI/SysWeaver.AI.OpenAI.csproj" />
+    <Project Path="../SysWeaver/SysWeaver.AI.UserChat/SysWeaver.AI.UserChat.csproj" />
     <Project Path="../SysWeaver/SysWeaver.AI/SysWeaver.AI.csproj" />
     <Project Path="../SysWeaver/SysWeaver.AspHttpServer/SysWeaver.AspHttpServer.csproj" />
     <Project Path="../SysWeaver/SysWeaver.Auth.Core/SysWeaver.Auth.Core.csproj" />

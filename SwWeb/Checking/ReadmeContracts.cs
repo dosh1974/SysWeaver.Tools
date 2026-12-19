@@ -513,6 +513,17 @@ namespace SwWeb.Checking
         }
         return v;
     }
+    /** @returns {boolean} True when the last part of a dotted path is a property of its owner (a getter that gives undefined for now is defined). */
+    function declared(path) {
+        const parts = path.split(""."");
+        const owner = resolve(parts.slice(0, -1).join("".""));
+        try {
+            return (owner !== null) && (typeof owner === ""object"" || typeof owner === ""function"") && (parts[parts.length - 1] in owner);
+        }
+        catch {
+            return false;
+        }
+    }
     /** @returns {boolean|string} True, or what is wrong. */
     function typeOk(t, v) {
         switch (t) {
@@ -552,7 +563,7 @@ namespace SwWeb.Checking
                 continue;
             }
             const v = resolve(r.Name);
-            if (v === undefined) {
+            if ((v === undefined) && !declared(r.Name)) {
                 res.Problems.push(r.Where + "": "" + r.Name + "" is documented but not defined"");
                 continue;
             }
