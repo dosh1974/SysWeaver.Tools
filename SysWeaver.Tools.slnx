@@ -61,6 +61,7 @@
     <Project Path="../SysWeaver/SysWeaver.MicroService.AspHttpServer/SysWeaver.MicroService.AspHttpServer.csproj" />
     <Project Path="../SysWeaver/SysWeaver.MicroService.Auth/SysWeaver.MicroService.Auth.csproj" />
     <Project Path="../SysWeaver/SysWeaver.MicroService.Avatar/SysWeaver.MicroService.Avatar.csproj" />
+    <Project Path="../SysWeaver/SysWeaver.MicroService.ChartJs.AI/SysWeaver.MicroService.ChartJs.AI.csproj" />
     <Project Path="../SysWeaver/SysWeaver.MicroService.ChartJs.Excel/SysWeaver.MicroService.ChartJs.Excel.csproj" />
     <Project Path="../SysWeaver/SysWeaver.MicroService.ChartJs/SysWeaver.MicroService.ChartJs.csproj" />
     <Project Path="../SysWeaver/SysWeaver.MicroService.CustomUserImage/SysWeaver.MicroService.CustomUserImage.csproj" />
