@@ -220,6 +220,8 @@ namespace SysWeaver
                     return c.Contains("mp3") ? ".mp3" : c.Contains("opus") ? ".opus" : c.Contains("wav") ? ".wav" : ".flac";
                 if (c.Contains("webp"))
                     return ".webp";
+                if (c.Contains("svg"))
+                    return ".svg";
                 if (c.Contains("text") || c.Contains("string"))
                     return ".txt";
                 if (c.Contains("image") || c.Contains("png"))
