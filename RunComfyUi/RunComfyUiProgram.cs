@@ -277,7 +277,7 @@ namespace SysWeaver
                     msg.AddMessage(String.Concat("Running ", name.ToQuoted(), " on ", service.EndPoint.ToString(), " (Ctrl+C to cancel)"));
                     var sw = Stopwatch.StartNew();
                     var run = typeof(ComfyUiService).GetMethod(nameof(ComfyUiService.RunWorkflow)).MakeGenericMethod(types.Input, types.Output);
-                    var task = (Task)run.Invoke(service, [opt, name, cts.Token]);
+                    var task = (Task)run.Invoke(service, [opt, name, cts.Token, 0]);
                     await task.ConfigureAwait(false);
                     result = task.GetType().GetProperty(nameof(Task<int>.Result)).GetValue(task);
                     msg.AddMessage(String.Concat("Done in ", sw.Elapsed.TotalSeconds.ToString("0.0"), " s"));

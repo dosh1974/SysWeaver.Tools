@@ -15,6 +15,7 @@
     <Project Path="../SysWeaver/SysWeaver.AI.McpService/SysWeaver.AI.McpService.csproj" />
     <Project Path="../SysWeaver/SysWeaver.AI.OpenAI/SysWeaver.AI.OpenAI.csproj" />
     <Project Path="../SysWeaver/SysWeaver.AI.UserChat/SysWeaver.AI.UserChat.csproj" />
+    <Project Path="../SysWeaver/SysWeaver.AI.Web/SysWeaver.AI.Web.csproj" />
     <Project Path="../SysWeaver/SysWeaver.AI/SysWeaver.AI.csproj" />
     <Project Path="../SysWeaver/SysWeaver.AspHttpServer/SysWeaver.AspHttpServer.csproj" />
     <Project Path="../SysWeaver/SysWeaver.Auth.Core/SysWeaver.Auth.Core.csproj" />
