@@ -91,6 +91,7 @@
     <Project Path="../SysWeaver/SysWeaver.Minifier.Svg/SysWeaver.Minifier.Svg.csproj" />
     <Project Path="../SysWeaver/SysWeaver.NetHttpServer/SysWeaver.NetHttpServer.csproj" />
     <Project Path="../SysWeaver/SysWeaver.OsServices/SysWeaver.OsServices.csproj" />
+    <Project Path="../SysWeaver/SysWeaver.Ipc.Connection/SysWeaver.Ipc.Connection.csproj" />
     <Project Path="../SysWeaver/SysWeaver.Remote.Connection/SysWeaver.Remote.Connection.csproj" />
     <Project Path="../SysWeaver/SysWeaver.Remote.Services/SysWeaver.Remote.Services.csproj" />
     <Project Path="../SysWeaver/SysWeaver.Remote/SysWeaver.Remote.csproj" />
