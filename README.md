@@ -24,7 +24,7 @@
 >         I move fast, refactor and break things regularly.  
 >         Use at your own risk!  
 
-# OVERVIEW
+# Overview
 
 Command line tools built on [SysWeaver](https://github.com/dosh1974/SysWeaver). Some of them are used to build SysWeaver itself: prebuilt copies live in [`SysWeaver\_tools`](https://github.com/dosh1974/SysWeaver/blob/main/_tools/README.md), and the SysWeaver and SysWeaver.Services project builds call `Compress` and `SvgOpt` to pre-compress and optimise their embedded web assets.  
 
@@ -53,7 +53,7 @@ Command line tools built on [SysWeaver](https://github.com/dosh1974/SysWeaver). 
 
 [SwWeb.Tests](SwWeb.Tests/README.md) holds the unit tests of SwWeb (not a tool).
 
-## BUILD  
+## Build  
 All projects target `net11.0` (with runtime async on); building requires the .NET 11 SDK and that the [SysWeaver](https://github.com/dosh1974/SysWeaver) repository is cloned to the same folder as the [SysWeaver.Tools](https://github.com/dosh1974/SysWeaver.Tools) repository (the projects reference `..\..\SysWeaver\...`):  
 ```
 C:\Dev\SysWeaver
@@ -65,7 +65,7 @@ Note that `*.pubxml` files are ignored by `.gitignore`, so the publish profiles 
 
 [`Clean_All.bat`](Clean_All.bat) deletes all build outputs of the repository using `..\SysWeaver\_tools\VsClean\VsClean.exe`.  
 
-## EXIT CODES  
+## Exit codes  
 All tools follow the common convention **0 = success, non-zero (1-255) = failure** (Windows `if errorlevel 1` / `%errorlevel%`, PowerShell `$LASTEXITCODE`, POSIX shells, MSBuild `Exec`; Linux truncates exit codes to 8 bits and `if errorlevel 1` ignores negative codes, so no negative codes are used).  
 The shared codes are the same as `FilesToFolderTool` in [SysWeaver.CommandLine](https://github.com/dosh1974/SysWeaver/blob/main/SysWeaver.CommandLine/README.md) (used by Compress, Decompress and SvgOpt):  
 
